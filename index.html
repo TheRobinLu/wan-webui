@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wan 2.2 工作台</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">W</div>
+        <div>
+          <h1>Wan 2.2</h1>
+          <p>图文转视频工作台</p>
+        </div>
+      </div>
+      <div class="top-status">
+        <span class="status-dot"></span>
+        <span id="gpuStatus">正在检查显卡...</span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="panel studio-panel">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-mode="text">文生视频</button>
+          <button class="tab" data-mode="image">图生视频</button>
+        </div>
+
+        <form id="generateForm">
+          <div class="form-section">
+            <label for="prompt">提示词</label>
+            <textarea id="prompt" name="prompt" rows="5" placeholder="详细描述画面、动作、光线和镜头..."></textarea>
+            <div class="prompt-footer">
+              <span id="promptCount">0 / 2000</span>
+              <button type="button" class="text-button" id="promptExample">使用示例</button>
+            </div>
+          </div>
+
+          <div class="form-section" id="imageSection">
+            <label>起始图片 <span class="optional">可选</span></label>
+            <div class="upload" id="uploadZone">
+              <input type="file" id="image" name="image" accept="image/png,image/jpeg,image/webp">
+              <div class="upload-empty" id="uploadEmpty">
+                <div class="upload-icon">↑</div>
+                <strong>将图片拖放到这里</strong>
+                <span>或点击浏览文件</span>
+              </div>
+              <div class="upload-preview" id="uploadPreview" hidden>
+                <img id="previewImage" alt="起始图片预览">
+                <span class="upload-file-name" id="uploadFileName"></span>
+                <button type="button" id="removeImage" aria-label="移除图片">×</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <label for="negativePrompt">反向提示词</label>
+            <textarea id="negativePrompt" name="negative_prompt" rows="2" placeholder="模糊、变形、低质量..."></textarea>
+          </div>
+
+          <details class="advanced" open>
+            <summary>
+              <span>生成设置</span>
+              <span class="chevron">⌄</span>
+            </summary>
+            <div class="settings-grid">
+              <div class="field">
+                <label for="size">分辨率</label>
+                <select id="size" name="size">
+                  <option value="1280*704">720p 横屏 · 1280 × 704</option>
+                  <option value="704*1280">720p 竖屏 · 704 × 1280</option>
+                  <option value="832*480">480p 横屏 · 832 × 480</option>
+                  <option value="480*832">480p 竖屏 · 480 × 832</option>
+                  <option value="512*512">正方形 · 512 × 512</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="frameNum">帧数 <output id="frameOutput">121</output></label>
+                <input id="frameNum" name="frame_num" type="range" min="17" max="241" step="4" value="121">
+                <div class="range-label"><span>17</span><span>241</span></div>
+              </div>
+              <div class="field">
+                <label for="sampleSteps">采样步数 <output id="stepsOutput">50</output></label>
+                <input id="sampleSteps" name="sample_steps" type="range" min="4" max="100" step="1" value="50">
+                <div class="range-label"><span>4</span><span>100</span></div>
+              </div>
+              <div class="field">
+                <label for="sampleShift">采样偏移 <output id="shiftOutput">5.0</output></label>
+                <input id="sampleShift" name="sample_shift" type="range" min="1" max="10" step="0.1" value="5">
+                <div class="range-label"><span>1.0</span><span>10.0</span></div>
+              </div>
+              <div class="field">
+                <label for="guideScale">引导强度 <output id="guideOutput">5.0</output></label>
+                <input id="guideScale" name="sample_guide_scale" type="range" min="1" max="15" step="0.1" value="5">
+                <div class="range-label"><span>1.0</span><span>15.0</span></div>
+              </div>
+              <div class="field">
+                <label for="solver">采样器</label>
+                <select id="solver" name="sample_solver">
+                  <option value="unipc">UniPC</option>
+                  <option value="dpm++">DPM++</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="seed">随机种子 <span class="optional">-1 表示随机</span></label>
+                <input id="seed" name="base_seed" type="number" min="-1" max="9223372036854775807" value="-1">
+              </div>
+              <div class="field">
+                <label for="vaeDevice">VAE 设备</label>
+                <select id="vaeDevice" name="vae_device">
+                  <option value="cuda">CUDA · 高速</option>
+                  <option value="cpu">CPU · 慢速备用</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="upscale">后期处理</label>
+                <select id="upscale" name="upscale">
+                  <option value="">保持原始分辨率</option>
+                  <option value="1080p">放大至 1080p</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="saveFile">保存文件名</label>
+                <input id="saveFile" name="save_file" type="text" value="outputs/wan22_web.mp4">
+              </div>
+            </div>
+            <div class="field full-field">
+              <label for="ckptDir">模型权重目录</label>
+              <input id="ckptDir" name="ckpt_dir" type="text" value="..\Wan2.2-TI2V-5B">
+            </div>
+          </details>
+
+          <button type="submit" class="generate-button" id="generateButton">
+            <span>生成视频</span>
+            <span class="shortcut">Ctrl + Enter</span>
+          </button>
+        </form>
+      </section>
+
+      <section class="preview-column">
+        <div class="preview-card">
+          <div class="preview-toolbar">
+            <h2>预览</h2>
+            <div class="preview-actions">
+              <button type="button" id="downloadButton" disabled>下载</button>
+              <button type="button" class="icon-button" id="refreshFiles" title="刷新">↻</button>
+            </div>
+          </div>
+          <div class="preview-stage" id="previewStage">
+            <div class="empty-preview" id="emptyPreview">
+              <div class="empty-orbit">
+                <div class="empty-planet">▶</div>
+              </div>
+              <h3>生成的视频将在这里显示</h3>
+              <p>填写提示词并调整设置，然后开始生成。</p>
+            </div>
+            <video id="videoPreview" controls hidden></video>
+          </div>
+        </div>
+
+        <div class="panel-resizer" id="panelResizer" role="separator" aria-label="调整预览区和日志区大小" aria-orientation="horizontal" tabindex="0"></div>
+
+        <div class="log-card">
+          <div class="log-toolbar">
+            <h2>生成日志</h2>
+            <button type="button" class="cancel-button" id="cancelButton" hidden>取消</button>
+          </div>
+          <div class="log-output" id="logOutput">
+            <span class="log-muted">已就绪，等待生成任务...</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
