@@ -179,7 +179,7 @@ multiples (same behavior as the official code).
 | Option | Default | Meaning |
 |---|---|---|
 | `--prompt` | cats boxing example | text prompt |
-| `--negative_prompt` | official Wan2.2 negative prompt | negative prompt |
+| `--negative_prompt` | built-in defect list (below) | negative prompt; the WebUI textarea is pre-filled with the same text |
 | `--image` | none | input image (I2V); omit for T2V |
 | `--size` | `1280*704` | `1280*704` or `704*1280` for 720p; `832*480` for quick tests |
 | `--frame_num` | `121` | frames, must be `4n+1` (49 ≈ 2 s, 81 ≈ 3.4 s, 121 ≈ 5 s) |
@@ -195,6 +195,13 @@ multiples (same behavior as the official code).
 | `--ckpt_dir` | `..\Wan2.2-TI2V-5B` | model weights folder (`$WAN22_CKPT_DIR`) |
 
 Run `..\Wan2.2\.venv\Scripts\python.exe run_lowvram.py --help` for the full list.
+
+Default negative prompt (pre-filled in the WebUI 反向提示词 box and used when
+`--negative_prompt` is omitted):
+
+```text
+blurry, pixelated, low resolution, noisy, deformed face, bad anatomy, distorted body, extra fingers, missing fingers, malformed hands, robotic motion, stiff movement, unnatural gestures, flickering, jittering, identity inconsistency, warped background, distorted architecture, shaky camera, abrupt camera movement, floating objects, duplicated objects, morphing, watermark, subtitles, logo, text
+```
 
 ## Tests run on this machine
 

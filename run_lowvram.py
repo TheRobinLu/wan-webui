@@ -29,6 +29,14 @@ DEFAULT_WAN_REPO = os.environ.get('WAN22_DIR') or str(RUNNER_DIR.parent / 'Wan2.
 DEFAULT_PROMPT = (
     'Two anthropomorphic cats in comfy boxing gear and bright gloves fight '
     'intensely on a spotlighted stage.')
+DEFAULT_NEGATIVE_PROMPT = (
+    'blurry, pixelated, low resolution, noisy, deformed face, bad anatomy, '
+    'distorted body, extra fingers, missing fingers, malformed hands, '
+    'robotic motion, stiff movement, unnatural gestures, flickering, jittering, '
+    'identity inconsistency, warped background, distorted architecture, '
+    'shaky camera, abrupt camera movement, floating objects, duplicated objects, '
+    'morphing, watermark, subtitles, logo, text'
+)
 
 
 def _default_ckpt_dir(wan_repo):
@@ -72,8 +80,9 @@ def parse_args(argv=None):
     parser.add_argument('--task', default='ti2v-5B', choices=['ti2v-5B'],
                         help='Only the TI2V-5B model is supported by this runner.')
     parser.add_argument('--prompt', default=DEFAULT_PROMPT, help='Text prompt.')
-    parser.add_argument('--negative_prompt', default=None,
-                        help='Negative prompt (default: official Wan2.2 negative prompt).')
+    parser.add_argument('--negative_prompt', default=DEFAULT_NEGATIVE_PROMPT,
+                        help='Negative prompt (default: built-in quality, anatomy and '
+                             'artifact negative list, same as the WebUI default).')
     parser.add_argument('--image', default=None,
                         help='Input image path. Omit for text-to-video; provide for image-to-video.')
     parser.add_argument('--size', default='1280*704',

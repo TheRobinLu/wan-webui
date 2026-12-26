@@ -57,6 +57,10 @@ opens http://127.0.0.1:7860/.
 - Switch between 文生视频 (text-to-video) and 图生视频 (image-to-video). In
   image mode, pick or drop a file in the upload box; the selected image shows
   as a thumbnail there before you generate.
+- 反向提示词 is pre-filled with a default quality, anatomy, motion and artifact
+  negative list (blurry/pixelated, deformed face/bad anatomy, extra fingers,
+  robotic motion, flickering, warped background, shaky camera, floating
+  objects, watermark/text, ...); edit or clear it as needed.
 - Outputs are written to `outputs\` and shown in the preview pane.
 - 循环回放 (loop): when set to 开启, a reversed copy of the generated video is
   appended to its end (forward + reverse, twice the length), so it plays
