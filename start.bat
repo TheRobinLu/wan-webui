@@ -10,3 +10,4 @@ if not exist "%WAN_DIR%\.venv\Scripts\python.exe" (
 )
 start "" http://127.0.0.1:7860/
 "%WAN_DIR%\.venv\Scripts\python.exe" -u "server.py"
+if errorlevel 1 pause

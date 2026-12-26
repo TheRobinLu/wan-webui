@@ -331,8 +331,15 @@ def public_job(job):
     return result
 
 
+class WebUIServer(ThreadingHTTPServer):
+    # HTTPServer enables SO_REUSEADDR. On Windows that lets a second copy bind
+    # the same port silently, so requests can hit a stale server with old code.
+    # Disable it there: a duplicate launch now fails with "address in use".
+    allow_reuse_address = False
+
+
 if __name__ == "__main__":
     host = "127.0.0.1"
     port = 7860
     print(f"Wan2.2 WebUI: http://{host}:{port}")
-    ThreadingHTTPServer((host, port), Handler).serve_forever()
+    WebUIServer((host, port), Handler).serve_forever()
