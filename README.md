@@ -58,6 +58,9 @@ opens http://127.0.0.1:7860/.
   image mode, pick or drop a file in the upload box; the selected image shows
   as a thumbnail there before you generate.
 - Outputs are written to `outputs\` and shown in the preview pane.
+- 循环回放 (loop): when set to 开启, a reversed copy of the generated video is
+  appended to its end (forward + reverse, twice the length), so it plays
+  forward then backward repeatedly. The WebUI passes `--loop` to the runner.
 - Only one generation job runs at a time; a second request returns HTTP 409.
 
 ## Command line

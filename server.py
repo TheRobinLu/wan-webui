@@ -144,6 +144,8 @@ def run_job(job_id, fields, image_path):
         command.extend(["--save_file", save_file])
     if fields.get("upscale") == "1080p":
         command.extend(["--upscale", "1080p"])
+    if fields.get("loop", "").strip().lower() in {"1", "true", "yes", "on"}:
+        command.append("--loop")
 
     job["command"] = " ".join(f'"{x}"' if " " in x else x for x in command)
 

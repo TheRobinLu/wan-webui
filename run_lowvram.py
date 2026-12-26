@@ -105,6 +105,9 @@ def parse_args(argv=None):
                         help="Post-process the result with ffmpeg: Lanczos upscale to 1080p "
                              "(landscape fits 1920x1080, portrait fits 1080x1920, aspect ratio "
                              "kept) and save as '<name>_1080p.mp4' next to the original.")
+    parser.add_argument('--loop', action='store_true',
+                        help='Append a reversed copy of the video to its end (forward + reverse, '
+                             'ping-pong loop). Runs before --upscale and replaces the saved file.')
     args = parser.parse_args(argv)
     if not args.ckpt_dir:
         args.ckpt_dir = _default_ckpt_dir(args.wan_repo)
@@ -188,6 +191,46 @@ def upscale_video_to_1080p(video_path, src_size=None):
     return str(out_path)
 
 
+def loop_video_pingpong(video_path):
+    """Append a reversed copy of the video to its end (forward + reverse).
+
+    The result replaces ``video_path`` in place. Everything is re-encoded once
+    with libx264 (CRF 16, yuv420p) so the forward and reversed halves form one
+    continuous, seekable mp4.
+    """
+    video_path = os.path.abspath(video_path)
+    if not os.path.isfile(video_path):
+        raise FileNotFoundError(f'Video not found: {video_path}')
+    p = Path(video_path)
+    tmp_path = p.with_name(f'{p.stem}_loop.tmp.mp4')
+    ffmpeg = _find_ffmpeg()
+    filter_complex = (
+        '[0:v]split=2[forward][source];'
+        '[source]reverse[reversed];'
+        '[forward][reversed]concat=n=2:v=1:a=0[v]'
+    )
+    cmd = [
+        ffmpeg, '-y', '-hide_banner', '-loglevel', 'error',
+        '-i', str(p),
+        '-filter_complex', filter_complex,
+        '-map', '[v]', '-an',
+        '-c:v', 'libx264', '-preset', 'medium', '-crf', '16',
+        '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
+        str(tmp_path),
+    ]
+    print('[loop] Appending reversed video ...', flush=True)
+    t0 = time.time()
+    proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    if proc.returncode != 0:
+        if tmp_path.exists():
+            tmp_path.unlink()
+        raise RuntimeError(
+            f'ffmpeg loop failed (exit {proc.returncode}):\n{proc.stdout[-2000:]}')
+    os.replace(tmp_path, p)
+    print(f'[loop] Done in {time.time() - t0:.1f}s -> {p}', flush=True)
+    return str(p)
+
+
 def main(argv=None):
     args = parse_args(argv)
     logging.basicConfig(
@@ -227,6 +270,9 @@ def main(argv=None):
         verbose=True,
     )
     print(f'\nVideo saved to: {os.path.abspath(save_file)}')
+    if args.loop:
+        save_file = loop_video_pingpong(save_file)
+        print(f'Ping-pong loop video saved to: {os.path.abspath(save_file)}')
     if args.upscale == '1080p':
         src_size = (int(video.shape[3]), int(video.shape[2]))
         save_file = upscale_video_to_1080p(save_file, src_size=src_size)

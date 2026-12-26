@@ -149,6 +149,18 @@ CRF 16, yuv420p`). Aspect ratio is preserved: `1280*704` becomes `1920*1056`,
 This is an upscale of the model's native 720p output, not native 1080p
 generation.
 
+**Loop playback (forward + reverse)** (`--loop`, or 循环回放 → 开启 in the
+WebUI): after generation a complete reversed copy of the clip is appended to
+its end. A 121-frame clip becomes 242 frames (twice the duration) and the
+file is re-encoded once with libx264 CRF 16, `yuv420p`, no audio. At the join
+the last frame appears twice and at the loop wrap the first frame appears
+twice (one frame each). `--loop` runs before `--upscale 1080p`, so the
+upscaled file is looped as well.
+
+```powershell
+..\Wan2.2\.venv\Scripts\python.exe run_lowvram.py --prompt "A red fox running through snow" --loop --save_file outputs\fox.mp4
+```
+
 ### 3. Image-to-video
 
 ```powershell
@@ -178,6 +190,7 @@ multiples (same behavior as the official code).
 | `--save_file` | auto in `outputs\` | output `.mp4` path |
 | `--vae_device` | `cuda` | `cuda` = fast bf16 tiled VAE decode; `cpu` = slow fp32 fallback |
 | `--upscale` | none | `--upscale 1080p` adds an ffmpeg Lanczos 1080p upscale saved as `<name>_1080p.mp4` |
+| `--loop` | off | append a reversed copy at the end (forward + reverse, ping-pong loop; runs before `--upscale`) |
 | `--wan_repo` | `..\Wan2.2` | upstream Wan2.2 checkout (`$WAN22_DIR`) |
 | `--ckpt_dir` | `..\Wan2.2-TI2V-5B` | model weights folder (`$WAN22_CKPT_DIR`) |
 
