@@ -179,7 +179,7 @@ multiples (same behavior as the official code).
 | Option | Default | Meaning |
 |---|---|---|
 | `--prompt` | cats boxing example | text prompt |
-| `--negative_prompt` | built-in defect list (below) | negative prompt; the WebUI textarea is pre-filled with the same text |
+| `--negative_prompt` | built-in defect list (below) | negative prompt; the WebUI textarea is pre-filled with the same text, pass `""` (or clear the WebUI box) to disable it |
 | `--image` | none | input image (I2V); omit for T2V |
 | `--size` | `1280*704` | `1280*704` or `704*1280` for 720p; `832*480` for quick tests |
 | `--frame_num` | `121` | frames, must be `4n+1` (49 ≈ 2 s, 81 ≈ 3.4 s, 121 ≈ 5 s) |

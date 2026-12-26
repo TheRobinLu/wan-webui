@@ -60,7 +60,8 @@ opens http://127.0.0.1:7860/.
 - 反向提示词 is pre-filled with a default quality, anatomy, motion and artifact
   negative list (blurry/pixelated, deformed face/bad anatomy, extra fingers,
   robotic motion, flickering, warped background, shaky camera, floating
-  objects, watermark/text, ...); edit or clear it as needed.
+  objects, watermark/text, ...); edit it as needed, or clear the box to run
+  without a negative prompt.
 - Outputs are written to `outputs\` and shown in the preview pane.
 - 循环回放 (loop): when set to 开启, a reversed copy of the generated video is
   appended to its end (forward + reverse, twice the length), so it plays

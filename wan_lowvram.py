@@ -597,7 +597,8 @@ def generate_ti2v_lowvram(
     Args:
         prompt: Text prompt.
         ckpt_dir: Directory with the official Wan2.2-TI2V-5B checkpoint files.
-        negative_prompt: CFG negative prompt (defaults to the official one).
+        negative_prompt: CFG negative prompt (None defaults to the official one;
+            an empty string disables the negative prompt).
         image: Optional input image. When given, runs image-to-video.
         size: Output area as 'WIDTH*HEIGHT' (e.g. '1280*704') or (W, H).
             Width and height should be multiples of 32. For image-to-video the
@@ -636,7 +637,7 @@ def generate_ti2v_lowvram(
     if frame_num < 1 or (frame_num - 1) % 4 != 0:
         raise ValueError(f'frame_num must be 4n+1 (e.g. 49, 81, 121), got {frame_num}')
 
-    if not negative_prompt:
+    if negative_prompt is None:
         negative_prompt = cfg.sample_neg_prompt
     if seed is None or seed < 0:
         seed = random.randint(0, sys.maxsize)

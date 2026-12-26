@@ -42,8 +42,15 @@ def read_multipart(handler):
     fields = {}
     files = {}
     for part in body.split(b"--" + boundary):
-        part = part.strip(b"\r\n")
-        if not part or part == b"--":
+        # Each part is "\r\n" + headers + "\r\n\r\n" + value + "\r\n".
+        # Strip only the wrapping delimiters, not all trailing CR/LF, so empty
+        # fields ("negative_prompt=") keep their empty value instead of being
+        # dropped (which made clearing the box fall back to the runner default).
+        if part.startswith(b"\r\n"):
+            part = part[2:]
+        if part.endswith(b"\r\n"):
+            part = part[:-2]
+        if not part or part.startswith(b"--"):
             continue
         if b"\r\n\r\n" not in part:
             continue
@@ -63,10 +70,10 @@ def read_multipart(handler):
         if filename:
             safe_name = Path(filename).name
             target = UPLOAD_DIR / f"{uuid.uuid4().hex}_{safe_name}"
-            target.write_bytes(value.rstrip(b"\r\n"))
+            target.write_bytes(value)
             files[name] = str(target)
         else:
-            fields[name] = value.decode("utf-8", "replace").rstrip("\r\n")
+            fields[name] = value.decode("utf-8", "replace")
     return fields, files
 
 
@@ -133,7 +140,7 @@ def run_job(job_id, fields, image_path):
         "--ckpt_dir", ckpt_dir,
         "--vae_device", fields.get("vae_device", "cuda"),
     ]
-    if fields.get("negative_prompt", "").strip():
+    if "negative_prompt" in fields:
         command.extend(["--negative_prompt", fields["negative_prompt"]])
     if image_path:
         command.extend(["--image", image_path])
@@ -147,7 +154,7 @@ def run_job(job_id, fields, image_path):
     if fields.get("loop", "").strip().lower() in {"1", "true", "yes", "on"}:
         command.append("--loop")
 
-    job["command"] = " ".join(f'"{x}"' if " " in x else x for x in command)
+    job["command"] = " ".join(f'"{x}"' if " " in x or x == "" else x for x in command)
 
     try:
         process = subprocess.Popen(
